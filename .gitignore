@@ -20,3 +20,7 @@ version.old
 dox.unreleased
 .mulle/etc/make/build-dir
 .roam/
+
+environment-user-*.sh
+environment-host-*.sh
+!environment-host-ci*.sh
