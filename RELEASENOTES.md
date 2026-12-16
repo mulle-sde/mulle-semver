@@ -1,7 +1,6 @@
 ### 1.0.9
 
-
-* Add README section describing how to include mulle-semver and its dependencies as git submodules and link against them, or add them via mulle-sde
+Various small improvements
 
 ### 1.0.8
 
