@@ -71,8 +71,6 @@ EOF
 # _major=1;_minor=2;_patch=3;_prerelease=4
 # instead of parsing, we try to just eval the line to get
 # the values. Could be good...
-# It's a binary search, we stole and adapted from
-# https://stackoverflow.com/questions/17666007/bash-script-binary-search
 #
 semver::search::_r_search_sorted_parsed_versions()
 {
@@ -80,11 +78,8 @@ semver::search::_r_search_sorted_parsed_versions()
 
 #   [ -z "${qualifier}" ] && _internal_fail "qualifier is empty"
 
-   local mid
    local i
-   local n
    local line
-   local found
 
    local _line
    local _major
@@ -97,37 +92,25 @@ semver::search::_r_search_sorted_parsed_versions()
    then
       setopt local_options KSH_ARRAYS
    fi
-   #
-   # can't use binary search here, because qualifier can't say  if
-   # descending or ascending (e.g. =0.0.0||=9.9.9)
-   #
-   found=
-   RVAL=
-   i=0
-   n=${#_array[@]}
 
-   while [ ${i} -lt ${n} ]
+   # Matches can be disjoint. Start at the highest version and take the first match.
+   i=${#_array[@]}
+   while [ ${i} -gt 0 ]
    do
+      i=$((i - 1))
       line="${_array[${i}]}"
       eval "${line}" # get into _major etc.
 
       if semver::qualify::_qualify "${qualifier}" \
                          "${_major}" "${_minor}" "${_patch}" "${_prerelease}"
       then
-         found="${line}"
-      else
-         [ ! -z "${found}" ] && break
+         RVAL="${line}"
+         log_debug "MATCH: $RVAL"
+         return 0
       fi
-      i=$((i + 1))
    done
 
-   if [ ! -z "${found}" ]
-   then
-      RVAL="${found}"
-      log_debug "MATCH: $RVAL"
-      return 0
-   fi
-
+   RVAL=
    log_debug "NOMATCH"
    return 1
 }
