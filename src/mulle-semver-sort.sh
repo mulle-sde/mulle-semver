@@ -569,6 +569,8 @@ semver::sort::r_sort_parsed_versions()
       then
          semver::sort::_qsort 0 $(( ${n} - 1 ))
       fi
+      # Search and sort read one parsed version per line.
+      local IFS=$'\n'
       RVAL="${_array[*]}"
    fi
    log_debug   "SORTED: ${RVAL}"
