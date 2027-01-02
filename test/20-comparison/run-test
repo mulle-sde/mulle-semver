@@ -189,13 +189,23 @@ test_comparator_sets()
    expect "${result}" ""
 
    # An unsorted list with duplicates should return just the highest match.
-   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '>=1.2.7 <1.3.0' 1.2.8 1.2.99 1.2.6 1.2.7 1.2.99 1.1.0`"
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '>=1.2.7 <1.3.0' 1.2.8 1.2.99 1.2.6 1.3.0 1.2.7 1.2.99 1.1.0`"
    expect "$?" "0"
    expect "${result}" "1.2.99"
 
    result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '>=1.2.7 <1.3.0' 1.2.6 1.3.0 1.1.0`"
    expect "$?" "2"
    expect "${result}" ""
+}
+
+
+test_reverse_sort()
+{
+   local result
+
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} sort --reverse 1.2.9 1.3.0 1.2.10`"
+   expect "$?" "0"
+   expect "${result}" $'1.3.0\n1.2.10\n1.2.9'
 }
 
 
@@ -226,6 +236,7 @@ main()
    test_lt_eq "1.0.0"
 
    test_comparator_sets
+   test_reverse_sort
 
    log_info "----- ALL PASSED -----"
 }

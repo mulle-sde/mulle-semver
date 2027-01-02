@@ -630,6 +630,14 @@ semver::qualify::_qualify()
    local op1
    local op2
 
+   # Each alternative can itself be a hyphen range or a comparator set.
+   while [[ "${expr}" == *"||"* ]]
+   do
+      expr1="${expr%%\|\|*}"
+      semver::qualify::_qualify "${expr1}" "$@" && return 0
+      expr="${expr#*\|\|}"
+   done
+
    case "${expr}" in
       # a range, transform to >= <= (or >= <.. tricky)
       *\ \-\ *)
@@ -670,15 +678,6 @@ semver::qualify::_qualify()
 
          semver::qualify::_op "${op1}" "${expr1}" "*" "$@" &&
          semver::qualify::_op "${op2}" "${expr2}" "*" "$@"
-         rc=$?
-      ;;
-
-      # an OR
-      *\|\|*)
-         expr1="${expr%%||}"
-         expr2="${expr#*||}"
-         semver::qualify::_qualify "${expr1}" "$@" || \
-         semver::qualify::_qualify "${expr2}" "$@"
          rc=$?
       ;;
 

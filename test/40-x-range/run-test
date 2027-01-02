@@ -63,6 +63,10 @@ test_minor_range()
    expect "${result}" "1.2.9"
    result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search "${range}" 1.2.9 1.2.10 1.2.0`"
    expect "${result}" "1.2.10"
+   # The highest candidate need not be the highest match.
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search "${range}" 1.2.3 1.2.5 1.3.0`"
+   expect "$?" "0"
+   expect "${result}" "1.2.5"
    result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search "${range}" '1.3.0'`"
    expect "$?" "2"
    expect "${result}" ""
@@ -91,6 +95,10 @@ test_x_range()
    test_minor_range '1.2.x'
    test_minor_range '1.2.*'
    test_minor_range '1.2'
+
+   result="`printf '%s\n' 1.2.9 1.2.10 1.3.0 1.2.0 | ${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '1.2' -`"
+   expect "$?" "0"
+   expect "${result}" "1.2.10"
 }
 
 

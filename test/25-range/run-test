@@ -102,6 +102,37 @@ test_range()
 }
 
 
+test_alternatives()
+{
+   local result
+   local range='1.2.7 || >=1.2.9 <2.0.0'
+   # Keep a recursive split of the same expression from hanging the suite.
+   local -x FUNCNEST=64
+
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} qualify "${range}" 1.2.7`"
+   expect "$?" "0"
+   expect "${result}" "YES"
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} qualify "${range}" 1.2.8`"
+   expect "$?" "2"
+   expect "${result}" "NO"
+
+   # A gap after the first match must not hide a higher match.
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search "${range}" 1.2.9 1.2.7 2.0.0 1.2.8`"
+   expect "$?" "0"
+   expect "${result}" "1.2.9"
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search "${range}" 1.2.8 2.0.0`"
+   expect "$?" "2"
+   expect "${result}" ""
+
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '1.0.0||3.0.0||2.0.0' 1.0.0 2.0.0 4.0.0`"
+   expect "$?" "0"
+   expect "${result}" "2.0.0"
+   result="`${MULLE_SEMVER} ${MULLE_SEMVER_FLAGS} search '1.0.0 - 1.2.0 || 2.0.0 - 2.1.0' 1.2.0 1.9.0`"
+   expect "$?" "0"
+   expect "${result}" "1.2.0"
+}
+
+
 main()
 {
    MULLE_SEMVER_FLAGS="$@"
@@ -110,6 +141,7 @@ main()
 
    test_range_tricky
    test_range
+   test_alternatives
 
    log_info "----- ALL PASSED -----"
 }
